@@ -2,7 +2,7 @@ name: Generate File Index
 
 on:
   push:
-    branches: ["main"] # Change to "master" if your branch is named master
+    branches: ["main"] # Change to "master" if your default branch is named master
   workflow_dispatch:
 
 permissions:
@@ -14,22 +14,50 @@ jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: 1. Download repository files
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: 2. Build index.html
-        uses: jayanta525/generate-directory-index-html@v1.0.0
-        with:
-          title: "Repository Files"
-          ignore: ".git,.github"
+      - name: Generate index.html
+        run: |
+          cat << 'EOF' > index.html
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Repository Files</title>
+            <style>
+              body { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.6; }
+              ul { list-style: none; padding: 0; }
+              li { padding: 8px 0; border-bottom: 1px solid #eee; }
+              a { text-decoration: none; color: #0969da; }
+              a:hover { text-decoration: underline; }
+            </style>
+          </head>
+          <body>
+            <h1>Repository Files</h1>
+            <ul>
+          EOF
 
-      - name: 3. Setup Pages
+          # Lists all non-hidden files (excluding index.html and README.md)
+          find . -not -path '*/.*' -not -name 'index.html' -not -name 'README.md' -type f | sed 's|^\./||' | sort | while read -r file; do
+            echo "    <li><a href=\"$file\">$file</a></li>" >> index.html
+          done
+
+          cat << 'EOF' >> index.html
+            </ul>
+          </body>
+          </html>
+          EOF
+
+      - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: 4. Package files for deployment
+      - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
 
-      - name: 5. Deploy to GitHub Pages
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
