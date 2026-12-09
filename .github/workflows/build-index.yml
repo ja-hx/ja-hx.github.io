@@ -1,0 +1,35 @@
+name: Generate File Index
+
+on:
+  push:
+    branches: ["main"] # Change to "master" if your branch is named master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Download repository files
+        uses: actions/checkout@v4
+
+      - name: 2. Build index.html
+        uses: jayanta525/generate-directory-index-html@v1.0.0
+        with:
+          title: "Repository Files"
+          ignore: ".git,.github"
+
+      - name: 3. Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: 4. Package files for deployment
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: 5. Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
