@@ -1,9 +1,0 @@
-- name: Repository Indexator
-  # You may pin to the exact commit or the version.
-  # uses: winsrewu/indexator@c9b6281956199a70f3adebef5f9bb821c9d65ca9
-  uses: winsrewu/indexator@1.0.0
-  with:
-    # Path to the repository
-    path: # optional, default is .
-    # Path to the generated index file
-    index_path: # optional, default is index.html
